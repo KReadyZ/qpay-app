@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QPay - Dompet Digital</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            max-width: 440px;
+            width: 100%;
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .balance-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 16px;
+            padding: 25px;
+            color: white;
+            margin-bottom: 25px;
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .balance-amount {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+
+        .user-info {
+            font-size: 13px;
+            opacity: 0.8;
+        }
+
+        .menu-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .menu-item {
+            background: #f8f9fa;
+            border: none;
+            border-radius: 16px;
+            padding: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .menu-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .menu-item .icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .menu-item .label {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 16px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f8f9fa;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .transaction-item {
+            background: #f8f9fa;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .transaction-info {
+            flex: 1;
+        }
+
+        .transaction-type {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .transaction-time {
+            font-size: 12px;
+            color: #666;
+        }
+
+        .transaction-amount {
+            font-weight: 700;
+            font-size: 16px;
+        }
+
+        .transaction-amount.positive {
+            color: #10b981;
+        }
+
+        .transaction-amount.negative {
+            color: #ef4444;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .tab {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            background: #f8f9fa;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+
+        .tab.active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+
+        .alert-success {
+            background: #d1fae5;
+            color: #065f46;
+        }
+
+        .alert-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .package-option {
+            background: #f8f9fa;
+            border: 2px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .package-option:hover, .package-option.selected {
+            border-color: #667eea;
+            background: #f0f4ff;
+        }
+
+        .package-option .name {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+
+        .package-option .price {
+            color: #667eea;
+            font-weight: 700;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 10px 20px;
+            background: #f8f9fa;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .back-btn:hover {
+            background: #e9ecef;
+        }
+
+        .server-status {
+            background: #d1fae5;
+            color: #065f46;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div id="loginScreen">
+            <div class="header">
+                <h1>💳 QPay</h1>
+                <p>Dompet Digital Terpercaya</p>
+            </div>
+            <div class="content">
+                <div class="server-status">✅ Connected to Server (JSON Database)</div>
+                <div class="tabs">
+                    <button class="tab active" onclick="showTab('login')">Login</button>
+                    <button class="tab" onclick="showTab('register')">Daftar</button>
+                </div>
+
+                <div id="loginTab">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="loginUsername" placeholder="Masukkan username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="loginPassword" placeholder="Masukkan password">
+                    </div>
+                    <button class="btn btn-primary" onclick="login()">Login</button>
+                </div>
+
+                <div id="registerTab" class="hidden">
+                    <div class="form-group">
+                        <label>Username</label>
+                        <input type="text" id="regUsername" placeholder="Pilih username">
+                    </div>
+                    <div class="form-group">
+                        <label>Password</label>
+                        <input type="password" id="regPassword" placeholder="Buat password">
+                    </div>
+                    <button class="btn btn-primary" onclick="register()">Daftar Akun</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="dashboardScreen" class="hidden">
+            <div class="header">
+                <h1>💳 QPay</h1>
+                <p>Dashboard</p>
+            </div>
+            <div class="content">
+                <div class="balance-card">
+                    <div class="balance-label">Saldo Anda</div>
+                    <div class="balance-amount" id="balanceDisplay">Rp 0</div>
+                    <div class="user-info" id="userInfo">User: -</div>
+                </div>
+
+                <div class="menu-grid">
+                    <button class="menu-item" onclick="showScreen('topupScreen')">
+                        <div class="icon">💰</div>
+                        <div class="label">Top Up</div>
+                    </button>
+                    <button class="menu-item" onclick="showScreen('tokenScreen')">
+                        <div class="icon">⚡</div>
+                        <div class="label">Token Listrik</div>
+                    </button>
+                    <button class="menu-item" onclick="showScreen('kuotaScreen')">
+                        <div class="icon">📱</div>
+                        <div class="label">Beli Kuota</div>
+                    </button>
+                    <button class="menu-item" onclick="showScreen('transferScreen')">
+                        <div class="icon">💸</div>
+                        <div class="label">Transfer</div>
+                    </button>
+                </div>
+
+                <button class="btn btn-secondary" onclick="showScreen('historyScreen')">📊 Lihat Riwayat</button>
+                <button class="btn btn-secondary" onclick="logout()">🚪 Logout</button>
+            </div>
+        </div>
+
+        <div id="topupScreen" class="hidden">
+            <div class="header">
+                <h1>💰 Top Up Saldo</h1>
+            </div>
+            <div class="content">
+                <button class="back-btn" onclick="showScreen('dashboardScreen')">← Kembali</button>
+                <div id="topupAlert"></div>
+                <div class="form-group">
+                    <label>Jumlah Top Up</label>
+                    <input type="number" id="topupAmount" placeholder="Masukkan jumlah">
+                </div>
+                <button class="btn btn-primary" onclick="doTopup()">Top Up Sekarang</button>
+            </div>
+        </div>
+
+        <div id="tokenScreen" class="hidden">
+            <div class="header">
+                <h1>⚡ Token Listrik</h1>
+            </div>
+            <div class="content">
+                <button class="back-btn" onclick="showScreen('dashboardScreen')">← Kembali</button>
+                <div id="tokenAlert"></div>
+                <div class="form-group">
+                    <label>Pilih Paket Token</label>
+                    <div class="package-option" onclick="selectPackage('token', 0, 50000)">
+                        <div class="name">Token PLN A</div>
+                        <div class="price">Rp 50.000</div>
+                    </div>
+                    <div class="package-option" onclick="selectPackage('token', 1, 100000)">
+                        <div class="name">Token PLN B</div>
+                        <div class="price">Rp 100.000</div>
+                    </div>
+                    <div class="package-option" onclick="selectPackage('token', 2, 200000)">
+                        <div class="name">Token PLN C</div>
+                        <div class="price">Rp 200.000</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>ID / Nomor Meter</label>
+                    <input type="text" id="meterID" placeholder="Masukkan nomor meter">
+                </div>
+                <button class="btn btn-primary" onclick="buyToken()">Beli Token</button>
+            </div>
+        </div>
+
+        <div id="kuotaScreen" class="hidden">
+            <div class="header">
+                <h1>📱 Beli Kuota</h1>
+            </div>
+            <div class="content">
+                <button class="back-btn" onclick="showScreen('dashboardScreen')">← Kembali</button>
+                <div id="kuotaAlert"></div>
+                <div class="form-group">
+                    <label>Pilih Paket Kuota</label>
+                    <div class="package-option" onclick="selectPackage('kuota', 0, 10000)">
+                        <div class="name">Telkomsel</div>
+                        <div class="price">Rp 10.000</div>
+                    </div>
+                    <div class="package-option" onclick="selectPackage('kuota', 1, 9000)">
+                        <div class="name">XL</div>
+                        <div class="price">Rp 9.000</div>
+                    </div>
+                    <div class="package-option" onclick="selectPackage('kuota', 2, 8000)">
+                        <div class="name">Indosat</div>
+                        <div class="price">Rp 8.000</div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Nomor Tujuan</label>
+                    <input type="text" id="phoneNumber" placeholder="Masukkan nomor HP">
+                </div>
+                <button class="btn btn-primary" onclick="buyKuota()">Beli Kuota</button>
+            </div>
+        </div>
+
+        <div id="transferScreen" class="hidden">
+            <div class="header">
+                <h1>💸 Transfer</h1>
+            </div>
+            <div class="content">
+                <button class="back-btn" onclick="showScreen('dashboardScreen')">← Kembali</button>
+                <div id="transferAlert"></div>
+                <div class="form-group">
+                    <label>Username Tujuan</label>
+                    <input type="text" id="transferTo" placeholder="Masukkan username">
+                </div>
+                <div class="form-group">
+                    <label>Jumlah Transfer</label>
+                    <input type="number" id="transferAmount" placeholder="Masukkan jumlah">
+                </div>
+                <button class="btn btn-primary" onclick="doTransfer()">Transfer Sekarang</button>
+            </div>
+        </div>
+
+        <div id="historyScreen" class="hidden">
+            <div class="header">
+                <h1>📊 Riwayat Transaksi</h1>
+            </div>
+            <div class="content">
+                <button class="back-btn" onclick="showScreen('dashboardScreen')">← Kembali</button>
+                <div id="historyList"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = '/api';
+        let currentUser = null;
+        let selectedTokenPackage = null;
+        let selectedKuotaPackage = null;
+
+        function showScreen(screenId) {
+            const screens = ['loginScreen', 'dashboardScreen', 'topupScreen', 'tokenScreen', 'kuotaScreen', 'transferScreen', 'historyScreen'];
+            screens.forEach(id => {
+                document.getElementById(id).classList.add('hidden');
+            });
+            document.getElementById(screenId).classList.remove('hidden');
+            
+            if (screenId === 'dashboardScreen') {
+                updateDashboard();
+            } else if (screenId === 'historyScreen') {
+                showHistory();
+            }
+        }
+
+        function showTab(tab) {
+            const tabs = document.querySelectorAll('.tab');
+            tabs.forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            if (tab === 'login') {
+                document.getElementById('loginTab').classList.remove('hidden');
+                document.getElementById('registerTab').classList.add('hidden');
+            } else {
+                document.getElementById('loginTab').classList.add('hidden');
+                document.getElementById('registerTab').classList.remove('hidden');
+            }
+        }
+
+        async function register() {
+            const username = document.getElementById('regUsername').value.trim();
+            const password = document.getElementById('regPassword').value;
+
+            if (!username || !password) {
+                alert('Username dan password harus diisi!');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/register`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    alert('Registrasi berhasil! Silakan login.');
+                    showTab('login');
+                    document.getElementById('regUsername').value = '';
+                    document.getElementById('regPassword').value = '';
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert('Gagal terhubung ke server');
+            }
+        }
+
+        async function login() {
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_URL}/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username, password })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    currentUser = data.user;
+                    showScreen('dashboardScreen');
+                } else {
+                    alert(data.error);
+                }
+            } catch (error) {
+                alert('Gagal terhubung ke server');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            showScreen('loginScreen');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        async function refreshUserData() {
+            try {
+                const response = await fetch(`${API_URL}/user/${currentUser.username}`);
+                const data = await response.json();
+                if (response.ok) {
+                    currentUser = data;
+                }
+            } catch (error) {
+                console.error('Error refreshing data:', error);
+            }
+        }
+
+        function updateDashboard() {
+            if (!currentUser) return;
+            document.getElementById('balanceDisplay').textContent = 'Rp ' + currentUser.balance.toLocaleString('id-ID');
+            document.getElementById('userInfo').textContent = 'User: ' + currentUser.username;
+        }
+
+        function showAlert(elementId, message, type) {
+            const alertDiv = document.getElementById(elementId);
+            alertDiv.innerHTML = `<div class="alert alert-${type}">${message}</div>`;
+            setTimeout(() => {
+                alertDiv.innerHTML = '';
+            }, 3000);
+        }
+
+        async function doTopup() {
+            const amount = parseInt(document.getElementById('topupAmount').value);
+            if (isNaN(amount) || amount <= 0) {
+                showAlert('topupAlert', 'Jumlah tidak valid!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/topup`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ username: currentUser.username, amount })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    await refreshUserData();
+                    showAlert('topupAlert', 'Top-up berhasil!', 'success');
+                    document.getElementById('topupAmount').value = '';
+                    setTimeout(() => showScreen('dashboardScreen'), 1500);
+                } else {
+                    showAlert('topupAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('topupAlert', 'Gagal terhubung ke server', 'error');
+            }
+        }
+
+        function selectPackage(type, index, price) {
+            const options = document.querySelectorAll(`#${type}Screen .package-option`);
+            options.forEach((opt, i) => {
+                opt.classList.remove('selected');
+                if (i === index) opt.classList.add('selected');
+            });
+
+            if (type === 'token') {
+                selectedTokenPackage = { index, price };
+            } else {
+                selectedKuotaPackage = { index, price };
+            }
+        }
+
+        async function buyToken() {
+            const meterID = document.getElementById('meterID').value.trim();
+            if (!selectedTokenPackage) {
+                showAlert('tokenAlert', 'Pilih paket terlebih dahulu!', 'error');
+                return;
+            }
+            if (!meterID) {
+                showAlert('tokenAlert', 'Masukkan nomor meter!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/buy-token`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        username: currentUser.username, 
+                        packageIndex: selectedTokenPackage.index,
+                        meterID 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    await refreshUserData();
+                    showAlert('tokenAlert', 'Pembelian token berhasil!', 'success');
+                    document.getElementById('meterID').value = '';
+                    selectedTokenPackage = null;
+                    setTimeout(() => showScreen('dashboardScreen'), 1500);
+                } else {
+                    showAlert('tokenAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('tokenAlert', 'Gagal terhubung ke server', 'error');
+            }
+        }
+
+        async function buyKuota() {
+            const phoneNumber = document.getElementById('phoneNumber').value.trim();
+            if (!selectedKuotaPackage) {
+                showAlert('kuotaAlert', 'Pilih paket terlebih dahulu!', 'error');
+                return;
+            }
+            if (!phoneNumber) {
+                showAlert('kuotaAlert', 'Masukkan nomor HP!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/buy-kuota`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        username: currentUser.username, 
+                        packageIndex: selectedKuotaPackage.index,
+                        phoneNumber 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    await refreshUserData();
+                    showAlert('kuotaAlert', 'Pembelian kuota berhasil!', 'success');
+                    document.getElementById('phoneNumber').value = '';
+                    selectedKuotaPackage = null;
+                    setTimeout(() => showScreen('dashboardScreen'), 1500);
+                } else {
+                    showAlert('kuotaAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('kuotaAlert', 'Gagal terhubung ke server', 'error');
+            }
+        }
+
+        async function doTransfer() {
+            const targetUsername = document.getElementById('transferTo').value.trim();
+            const amount = parseInt(document.getElementById('transferAmount').value);
+
+            if (!targetUsername) {
+                showAlert('transferAlert', 'Masukkan username tujuan!', 'error');
+                return;
+            }
+            if (isNaN(amount) || amount <= 0) {
+                showAlert('transferAlert', 'Jumlah tidak valid!', 'error');
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_URL}/transfer`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        fromUsername: currentUser.username,
+                        toUsername: targetUsername,
+                        amount 
+                    })
+                });
+
+                const data = await response.json();
+                
+                if (response.ok) {
+                    await refreshUserData();
+                    showAlert('transferAlert', 'Transfer berhasil!', 'success');
+                    document.getElementById('transferTo').value = '';
+                    document.getElementById('transferAmount').value = '';
+                    setTimeout(() => showScreen('dashboardScreen'), 1500);
+                } else {
+                    showAlert('transferAlert', data.error, 'error');
+                }
+            } catch (error) {
+                showAlert('transferAlert', 'Gagal terhubung ke server', 'error');
+            }
+        }
+
+        function showHistory() {
+            const historyList = document.getElementById('historyList');
+            if (!currentUser || currentUser.transactions.length === 0) {
+                historyList.innerHTML = '<p style="text-align:center;color:#666;">Belum ada transaksi</p>';
+                return;
+            }
+
+            let html = '';
+            const recentTransactions = [...currentUser.transactions].reverse().slice(0, 10);
+            recentTransactions.forEach(t => {
+                const isPositive = t.amount > 0;
+                html += `
+                    <div class="transaction-item">
+                        <div class="transaction-info">
+                            <div class="transaction-type">${t.type}</div>
+                            <div class="transaction-time">${t.time}</div>
+                            ${t.detail ? `<div class="transaction-time">ID: ${t.detail}</div>` : ''}
+                            ${t.to ? `<div class="transaction-time">Ke: ${t.to}</div>` : ''}
+                            ${t.from ? `<div class="transaction-time">Dari: ${t.from}</div>` : ''}
+                        </div>
+                        <div class="transaction-amount ${isPositive ? 'positive' : 'negative'}">
+                            ${isPositive ? '+' : ''}Rp ${Math.abs(t.amount).toLocaleString('id-ID')}
+                        </div>
+                    </div>
+                `;
+            });
+            historyList.innerHTML = html;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "name": "qpay-backend",
+  "version": "1.0.0",
+  "description": "QPay Digital Wallet with JSON Database",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "keywords": ["qpay", "digital-wallet"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "express": "^4.18.2",
+    "cors": "^2.8.5"
+  }
+}
